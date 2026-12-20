@@ -1,6 +1,14 @@
 # Shotlist
 
-A native iOS app for film and video production shot lists. Paste a raw shot list, get an organized checklist, framing suggestions, and an optimized walking route for location shoots.
+A film-production shot list app: paste a list, get a checklist, framing suggestions, and a walking route.
+
+**On your phone:** open the published Shotlist web app (installable to the home screen). The native iOS project is in `Shotlist/` and still needs Xcode on a Mac.
+
+The phone web app lives in `web/`. Serve it locally with:
+
+```bash
+python3 -m http.server 4173 --bind 127.0.0.1 --directory web
+```
 
 ## Features
 

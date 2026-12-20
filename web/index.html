@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f1115" />
+  <title>Shotlist</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <h1 id="app-title">Shotlist</h1>
+      <p id="app-sub">Production shot lists, framing, and walk routes</p>
+    </header>
+
+    <section id="screen-shots" class="screen active"></section>
+    <section id="screen-route" class="screen"></section>
+    <section id="screen-import" class="screen"></section>
+    <section id="screen-gear" class="screen"></section>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="shots">Shots</button>
+    <button class="tab" data-tab="route">Route</button>
+    <button class="tab" data-tab="import">Import</button>
+    <button class="tab" data-tab="gear">Gear</button>
+  </nav>
+
+  <div id="overlay" class="overlay hidden"></div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
