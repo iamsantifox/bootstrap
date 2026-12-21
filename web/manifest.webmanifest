@@ -1,0 +1,15 @@
+{
+  "name": "Shotlist",
+  "short_name": "Shotlist",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#090807",
+  "theme_color": "#090807",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

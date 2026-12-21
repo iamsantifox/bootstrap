@@ -8,6 +8,8 @@ struct ShotlistApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(store)
+                .preferredColorScheme(.dark)
+                .tint(ShotlistTheme.tungsten)
         }
     }
 }

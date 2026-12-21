@@ -162,6 +162,7 @@ struct ShotDetailView: View {
             }
         }
         .navigationTitle("Shot Detail")
+        .shotlistScreen()
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if let saved = liveShot.framingSettings {

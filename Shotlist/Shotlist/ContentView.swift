@@ -41,7 +41,8 @@ struct ContentView: View {
             }
             .tag(AppTab.gear)
         }
-        .tint(.orange)
+        .tint(ShotlistTheme.tungsten)
+        .shotlistScreen()
     }
 }
 
