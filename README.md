@@ -4,6 +4,8 @@ A film-production shot list app: paste a list, get a checklist, framing suggesti
 
 **On your phone:** open the published Shotlist web app (installable to the home screen). The native iOS project is in `Shotlist/` and still needs Xcode on a Mac.
 
+On a shoot day the phone app keeps a **Next on the walk** card, lets you check shots off from the Route screen, jump to the next remaining shot, group by location, and share the remaining list.
+
 The phone web app lives in `web/`. Serve it locally with:
 
 ```bash

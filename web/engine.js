@@ -705,6 +705,38 @@ function mapsUrl(location) {
   return `https://www.google.com/maps/dir/?api=1&destination=${location.lat},${location.lon}&travelmode=walking`;
 }
 
+function localDateTimeValue(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function isTimeSensitive(shot) {
+  const lower = shot.title.toLowerCase();
+  return lower.includes("valo vaihtuu") || lower.includes("liikennevalo") || lower.includes("ratikka") || lower.includes("jos osuu");
+}
+
+function remainingInShootOrder(project, startTime) {
+  const plan = planRoute(project, startTime);
+  return plan.stops.flatMap((stop) => stop.shots.map((shot) => ({ shot, stop })));
+}
+
+function remainingShareText(project, startTime) {
+  const plan = planRoute(project, startTime);
+  const lines = [
+    project.title,
+    `${project.shots.filter((s) => !s.isCompleted).length} remaining · ${formatDuration(plan.totalMinutes)}`,
+    "",
+  ];
+  for (const stop of plan.stops) {
+    lines.push(`${stop.order}. ${stop.location.name} (${stop.shootMinutes}m)`);
+    for (const shot of stop.shots) {
+      lines.push(`  ☐ ${shot.title}${shot.shotSize !== "—" ? ` [${shot.shotSize}]` : ""}`);
+    }
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+
 window.ShotlistEngine = {
   UNMAPPED,
   LOCATIONS,
@@ -728,4 +760,8 @@ window.ShotlistEngine = {
   formatClock,
   mapsUrl,
   estimatedMinutes,
+  localDateTimeValue,
+  isTimeSensitive,
+  remainingInShootOrder,
+  remainingShareText,
 };
