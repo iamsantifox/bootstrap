@@ -29,6 +29,7 @@
 		A10000140000000000000001 /* RoutePlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000150000000000000001 /* RoutePlanner.swift */; };
 		A10000150000000000000001 /* PDFExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000160000000000000001 /* PDFExporter.swift */; };
 		A10000160000000000000001 /* RoutePlanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000170000000000000001 /* RoutePlanView.swift */; };
+		A10000170000000000000001 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000180000000000000001 /* Theme.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +56,7 @@
 		A20000150000000000000001 /* RoutePlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePlanner.swift; sourceTree = "<group>"; };
 		A20000160000000000000001 /* PDFExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFExporter.swift; sourceTree = "<group>"; };
 		A20000170000000000000001 /* RoutePlanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutePlanView.swift; sourceTree = "<group>"; };
+		A20000180000000000000001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		A30000010000000000000001 /* Shotlist.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Shotlist.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A30000020000000000000001 /* ShotlistTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShotlistTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -91,6 +93,7 @@
 			children = (
 				A20000010000000000000001 /* ShotlistApp.swift */,
 				A20000020000000000000001 /* ContentView.swift */,
+				A20000180000000000000001 /* Theme.swift */,
 				A50000050000000000000001 /* Models */,
 				A50000060000000000000001 /* Services */,
 				A50000070000000000000001 /* Views */,
@@ -266,6 +269,7 @@
 				A10000140000000000000001 /* RoutePlanner.swift in Sources */,
 				A10000150000000000000001 /* PDFExporter.swift in Sources */,
 				A10000160000000000000001 /* RoutePlanView.swift in Sources */,
+				A10000170000000000000001 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

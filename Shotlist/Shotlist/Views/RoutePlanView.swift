@@ -35,6 +35,7 @@ struct RoutePlanView: View {
             }
         }
         .navigationTitle("Walk Route")
+        .shotlistScreen()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if store.selectedProject != nil {
@@ -225,6 +226,7 @@ struct RoutePlanView: View {
 }
 
 struct RouteStopCard: View {
+    @EnvironmentObject private var store: ShotListStore
     let stop: RouteStop
     let isSelected: Bool
 
@@ -235,7 +237,7 @@ struct RouteStopCard: View {
                     .font(.caption.bold())
                     .foregroundStyle(.white)
                     .frame(width: 24, height: 24)
-                    .background(Circle().fill(stop.location.isUnmapped ? Color.secondary : Color.orange))
+                    .background(Circle().fill(stop.location.isUnmapped ? Color.secondary : ShotlistTheme.tungsten))
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(stop.location.name)
@@ -263,9 +265,14 @@ struct RouteStopCard: View {
 
             ForEach(stop.shots) { shot in
                 HStack(spacing: 8) {
-                    Image(systemName: shot.isCompleted ? "checkmark.circle.fill" : "circle")
-                        .foregroundStyle(shot.isCompleted ? .green : .secondary)
-                        .font(.caption)
+                    Button {
+                        store.toggleShot(shot)
+                    } label: {
+                        Image(systemName: shot.isCompleted ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(shot.isCompleted ? ShotlistTheme.film : ShotlistTheme.muted)
+                            .font(.caption)
+                    }
+                    .buttonStyle(.plain)
                     Text(shot.title)
                         .font(.caption)
                         .lineLimit(2)

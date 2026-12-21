@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0f1115" />
+  <meta name="theme-color" content="#090807" />
+  <meta name="description" content="A cinematic shot list for location days: framing, walking route, and the next shot." />
   <title>Shotlist</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -13,26 +14,55 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="welcome" class="welcome hidden" role="dialog" aria-labelledby="welcome-title">
+    <div>
+      <p class="eyebrow">Location day</p>
+      <h1 id="welcome-title">Shoot the city<br>in the right order.</h1>
+      <p>Paste a shot list. Shotlist turns it into a walk, a frame, and the next setup.</p>
+      <ul class="steps">
+        <li>01 · Walk stop to stop, wide shots first</li>
+        <li>02 · Open the viewfinder for lens, light, and exposure</li>
+        <li>03 · Mark done and move to the next frame</li>
+      </ul>
+      <button class="btn" id="welcome-start">Begin with the Töölö list</button>
+      <button class="btn secondary" id="welcome-import">Paste my own list</button>
+    </div>
+  </div>
+
   <div id="app">
     <header class="topbar">
+      <p class="eyebrow" id="app-kicker">Shotlist</p>
       <h1 id="app-title">Shotlist</h1>
       <p id="app-sub">Production shot lists, framing, and walk routes</p>
     </header>
 
-    <section id="screen-shots" class="screen active"></section>
-    <section id="screen-route" class="screen"></section>
-    <section id="screen-import" class="screen"></section>
-    <section id="screen-gear" class="screen"></section>
+    <section id="screen-shots" class="screen active" aria-label="Shots"></section>
+    <section id="screen-route" class="screen" aria-label="Walk route"></section>
+    <section id="screen-import" class="screen" aria-label="Import"></section>
+    <section id="screen-gear" class="screen" aria-label="Gear"></section>
   </div>
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="shots">Shots</button>
-    <button class="tab" data-tab="route">Route</button>
-    <button class="tab" data-tab="import">Import</button>
-    <button class="tab" data-tab="gear">Gear</button>
+  <nav class="tabs" aria-label="Main">
+    <button class="tab active" data-tab="shots" aria-label="Shots">
+      <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5"/></svg>
+      Shots
+    </button>
+    <button class="tab" data-tab="route" aria-label="Route">
+      <svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="17" r="2.2"/><path d="M8.6 8.6 15.4 15.4"/></svg>
+      Route
+    </button>
+    <button class="tab" data-tab="import" aria-label="Import">
+      <svg viewBox="0 0 24 24"><path d="M12 4v10"/><path d="m8 10 4 4 4-4"/><path d="M5 18h14"/></svg>
+      Import
+    </button>
+    <button class="tab" data-tab="gear" aria-label="Gear">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"/></svg>
+      Gear
+    </button>
   </nav>
 
-  <div id="overlay" class="overlay hidden"></div>
+  <div id="overlay" class="overlay hidden" role="dialog" aria-label="Shot detail"></div>
+  <div id="shoot" class="shoot hidden" role="dialog" aria-label="Shoot mode"></div>
 
   <script src="engine.js"></script>
   <script src="app.js"></script>

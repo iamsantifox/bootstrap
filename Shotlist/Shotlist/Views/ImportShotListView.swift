@@ -63,6 +63,7 @@ struct ImportShotListView: View {
             }
         }
         .navigationTitle("Import")
+        .shotlistScreen()
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()

@@ -91,6 +91,7 @@ struct GearSettingsView: View {
             }
         }
         .navigationTitle("Gear & Settings")
+        .shotlistScreen()
         .onAppear {
             settings = store.globalFramingSettings
         }

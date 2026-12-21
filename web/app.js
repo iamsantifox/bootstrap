@@ -10,6 +10,8 @@
   let expanded = new Set();
   let detailShotId = null;
   let undoShotId = null;
+  let shootOpen = false;
+  let briefOpen = false;
 
   function loadState() {
     try {
@@ -43,20 +45,44 @@
 
   function setTab(next) {
     tab = next;
+    shootOpen = false;
+    detailShotId = null;
     document.querySelectorAll(".tab").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tab));
     document.querySelectorAll(".screen").forEach((el) => el.classList.toggle("active", el.id === `screen-${tab}`));
     render();
   }
 
+  function haptic(ms = 12) {
+    try { navigator.vibrate?.(ms); } catch (_) {}
+  }
+
+  function maybeWelcome() {
+    const welcome = $("welcome");
+    if (!welcome) return;
+    if (localStorage.getItem("shotlist.welcomed") === "1") {
+      welcome.classList.add("hidden");
+      return;
+    }
+    welcome.classList.remove("hidden");
+  }
+
+  function dismissWelcome() {
+    localStorage.setItem("shotlist.welcomed", "1");
+    $("welcome")?.classList.add("hidden");
+  }
+
   function render() {
     const p = project();
+    $("app-kicker").textContent = tab === "route" ? "Walk" : tab === "import" ? "New list" : tab === "gear" ? "Kit" : "Call sheet";
     $("app-title").textContent = p ? p.title : "Shotlist";
-    $("app-sub").textContent = p ? `${p.shots.filter((s) => s.isCompleted).length}/${p.shots.length} shots` : "Import a list to begin";
+    const done = p ? p.shots.filter((s) => s.isCompleted).length : 0;
+    $("app-sub").textContent = p ? `${done} of ${p.shots.length} frames captured` : "Import a list to begin";
     renderShots();
     renderRoute();
     renderImport();
     renderGear();
     renderDetail();
+    renderShoot();
   }
 
   function toggleShot(id) {
@@ -65,6 +91,7 @@
     if (!shot) return;
     shot.isCompleted = !shot.isCompleted;
     undoShotId = shot.isCompleted ? shot.id : null;
+    haptic(shot.isCompleted ? 16 : 8);
     save();
     render();
   }
@@ -93,13 +120,14 @@
     const q = search.toLowerCase();
     const next = E.remainingInShootOrder(p, state.routeStart)[0];
 
+    const pct = Math.round((done / Math.max(1, p.shots.length)) * 100);
     let html = "";
-    if (p.brief) html += `<div class="brief">${escapeHtml(p.brief)}</div>`;
+    html += `<div class="progress-card"><div class="ring" style="--p:${pct}%"><span>${pct}%</span></div><div class="progress-meta"><strong>${remaining} left</strong><span>${done} of ${p.shots.length} captured</span></div></div>`;
+    if (p.brief) html += `<button class="brief ${briefOpen ? "" : "collapsed"}" id="toggle-brief">${escapeHtml(p.brief)}</button>`;
     if (unmapped) html += `<div class="banner">${unmapped} shots need a location. Open a shot to assign one.</div>`;
-    html += `<div class="stat"><div>${done} of ${p.shots.length} shots · ${remaining} left · ${Math.round((done / Math.max(1, p.shots.length)) * 100)}%</div><div class="progress"><span style="width:${(done / Math.max(1, p.shots.length)) * 100}%"></span></div></div>`;
     if (next) {
-      html += `<div class="now"><div class="sub">Next on the walk</div><h2>${escapeHtml(next.shot.title)}</h2><div class="sub">${escapeHtml(next.stop.location.name)} · ${next.shot.shotSize}</div>
-        <div class="actions"><button class="btn primary" id="open-next">Open next shot</button><button class="btn" id="goto-route">Shoot route</button></div></div>`;
+      html += `<div class="now"><div class="sub">Next frame</div><h2>${escapeHtml(next.shot.title)}</h2><div class="sub">${escapeHtml(next.stop.location.name)} · ${next.shot.shotSize}</div>
+        <div class="actions"><button class="btn primary" id="open-shoot">Enter shoot mode</button><button class="btn" id="open-next">Open shot</button></div></div>`;
     }
     html += `<div class="toolbar">
       <button class="btn secondary" id="group-toggle">${groupBy === "category" ? "By location" : "By category"}</button>
@@ -134,7 +162,8 @@
     $("add-shot").addEventListener("click", addShot);
     $("undo-check")?.addEventListener("click", () => { if (undoShotId) toggleShot(undoShotId); });
     $("open-next")?.addEventListener("click", () => { detailShotId = next.shot.id; renderDetail(); });
-    $("goto-route")?.addEventListener("click", () => setTab("route"));
+    $("open-shoot")?.addEventListener("click", () => { shootOpen = true; renderShoot(); });
+    $("toggle-brief")?.addEventListener("click", () => { briefOpen = !briefOpen; renderShots(); });
     el.querySelectorAll("[data-group]").forEach((btn) => btn.addEventListener("click", () => {
       const id = btn.dataset.group;
       if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
@@ -455,10 +484,23 @@
     overlay.classList.remove("hidden");
     overlay.innerHTML = `
       <header><strong>Shot detail</strong><button class="btn secondary" id="close-detail" style="width:auto;margin:0;padding:8px 12px">Close</button></header>
+      <p class="eyebrow">${escapeHtml(category ? category.name : "Shot")}</p>
+      <h2 style="font-family:var(--serif);font-size:26px;letter-spacing:-0.03em;margin:0 0 12px">${escapeHtml(shot.title)}</h2>
       <div class="detail-nav">
         <button class="btn" id="prev-shot" ${prev ? "" : "disabled"}>Previous</button>
         <button class="btn primary" id="done-next">${shot.isCompleted ? "Reopen" : "Done · next"}</button>
         <button class="btn" id="next-shot" ${next ? "" : "disabled"}>Next</button>
+      </div>
+      <div class="viewfinder">
+        <div class="slate">${escapeHtml(shot.shotSize)} · ${escapeHtml(settings.aspectRatio)} · ${settings.frameRate} FPS</div>
+        <div class="diagram" style="aspect-ratio:${aspect.w}/${aspect.h}">
+          <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+          <div class="grid-line" style="left:33%;top:0;width:1px;height:100%"></div>
+          <div class="grid-line" style="left:66%;top:0;width:1px;height:100%"></div>
+          <div class="grid-line" style="top:33%;left:0;height:1px;width:100%"></div>
+          <div class="grid-line" style="top:66%;left:0;height:1px;width:100%"></div>
+          <div class="subject" style="left:${subjectPos[0]}%;top:${subjectPos[1]}%"></div>
+        </div>
       </div>
       <label>Title</label><input class="field" id="d-title" value="${escapeAttr(shot.title)}" />
       <label>Shot size</label><select id="d-size">${E.SHOT_SIZES.map((s) => `<option value="${s.id}" ${shot.shotSize === s.id ? "selected" : ""}>${s.name}</option>`).join("")}</select>
@@ -474,13 +516,6 @@
       <label>Aspect ratio</label><select id="d-aspect">${E.ASPECTS.map((a) => `<option value="${a.id}" ${settings.aspectRatio === a.id ? "selected" : ""}>${a.id}</option>`).join("")}</select>
       <label>Time of day</label><select id="d-time">${E.TIMES.map((t) => `<option value="${t.id}" ${settings.timeOfDay === t.id ? "selected" : ""}>${t.name}</option>`).join("")}</select>
       <label>Weather</label><select id="d-weather">${E.WEATHERS.map((w) => `<option value="${w.id}" ${settings.weather === w.id ? "selected" : ""}>${w.name}</option>`).join("")}</select>
-      <div class="diagram" style="aspect-ratio:${aspect.w}/${aspect.h}">
-        <div class="grid-line" style="left:33%;top:0;width:1px;height:100%"></div>
-        <div class="grid-line" style="left:66%;top:0;width:1px;height:100%"></div>
-        <div class="grid-line" style="top:33%;left:0;height:1px;width:100%"></div>
-        <div class="grid-line" style="top:66%;left:0;height:1px;width:100%"></div>
-        <div class="subject" style="left:${subjectPos[0]}%;top:${subjectPos[1]}%"></div>
-      </div>
       <div class="kv"><span>Lens</span><span>${suggestion.lens.name}</span></div>
       <div class="kv"><span>Focal length</span><span>${suggestion.effectiveFL}</span></div>
       <div class="kv"><span>Aperture</span><span>${suggestion.aperture}</span></div>
@@ -539,6 +574,81 @@
   }
   function escapeAttr(value) { return escapeHtml(value); }
 
+  function renderShoot() {
+    const el = $("shoot");
+    const p = project();
+    if (!el) return;
+    if (!shootOpen || !p) {
+      el.classList.add("hidden");
+      el.innerHTML = "";
+      return;
+    }
+    const next = E.remainingInShootOrder(p, state.routeStart)[0];
+    if (!next) {
+      el.classList.remove("hidden");
+      el.innerHTML = `<header><strong>Shoot mode</strong><button class="btn secondary" id="close-shoot" style="width:auto;margin:0;padding:8px 12px">Close</button></header>
+        <div class="empty">That’s a wrap. Every shot is checked off.</div>`;
+      $("close-shoot").addEventListener("click", () => { shootOpen = false; renderShoot(); });
+      return;
+    }
+    const shot = next.shot;
+    const category = p.categories.find((c) => c.id === shot.categoryId);
+    const settings = shot.framingSettings || { ...state.gear };
+    if (category && category.name.toUpperCase().includes("DRONE") && !shot.framingSettings) {
+      settings.camera = "drone";
+      settings.lens = "drone";
+    }
+    const suggestion = E.suggestFraming(shot, settings);
+    const aspect = E.ASPECTS.find((a) => a.id === settings.aspectRatio) || E.ASPECTS[0];
+    const subjectPos = {
+      center: [50, 50], ruleOfThirdsLeft: [33, 66], foregroundLeft: [24, 76], leadingLines: [50, 60],
+    }[suggestion.subject] || [33, 66];
+
+    el.classList.remove("hidden");
+    el.innerHTML = `
+      <header>
+        <div>
+          <div class="kicker">Stop ${next.stop.order} · ${escapeHtml(next.stop.location.name)}</div>
+          <strong>Shoot mode</strong>
+        </div>
+        <button class="btn secondary" id="close-shoot" style="width:auto;margin:0;padding:8px 12px">Close</button>
+      </header>
+      <h2>${escapeHtml(shot.title)}</h2>
+      <p class="sub">${escapeHtml(shot.shotSize)} · ${escapeHtml(shot.cameraAngle)} · ${next.stop.shots.length} left at this stop</p>
+      <div class="viewfinder">
+        <div class="slate">${escapeHtml(suggestion.lens.name)} · ${suggestion.shutter} · ${suggestion.aperture}</div>
+        <div class="diagram" style="aspect-ratio:${aspect.w}/${aspect.h}">
+          <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+          <div class="grid-line" style="left:33%;top:0;width:1px;height:100%"></div>
+          <div class="grid-line" style="left:66%;top:0;width:1px;height:100%"></div>
+          <div class="grid-line" style="top:33%;left:0;height:1px;width:100%"></div>
+          <div class="grid-line" style="top:66%;left:0;height:1px;width:100%"></div>
+          <div class="subject" style="left:${subjectPos[0]}%;top:${subjectPos[1]}%"></div>
+        </div>
+      </div>
+      <div class="kv"><span>ISO</span><span>${suggestion.iso}</span></div>
+      ${suggestion.nd ? `<div class="kv"><span>ND</span><span>${suggestion.nd}</span></div>` : ""}
+      <p class="sub">${escapeHtml(suggestion.lighting)}</p>
+      <div class="shoot-actions">
+        ${next.stop.key !== E.UNMAPPED ? `<a class="btn" href="${E.mapsUrl(next.stop.location)}" target="_blank" rel="noopener">Navigate</a>` : ""}
+        <button class="btn" id="shoot-detail">Details</button>
+        <button class="btn primary" id="shoot-done">Done · next</button>
+      </div>
+    `;
+    $("close-shoot").addEventListener("click", () => { shootOpen = false; renderShoot(); });
+    $("shoot-detail").addEventListener("click", () => { detailShotId = shot.id; renderDetail(); });
+    $("shoot-done").addEventListener("click", () => {
+      shot.isCompleted = true;
+      undoShotId = shot.id;
+      haptic(18);
+      save();
+      render();
+    });
+  }
+
   document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+  $("welcome-start")?.addEventListener("click", () => { dismissWelcome(); setTab("shots"); });
+  $("welcome-import")?.addEventListener("click", () => { dismissWelcome(); setTab("import"); });
+  maybeWelcome();
   render();
 })();

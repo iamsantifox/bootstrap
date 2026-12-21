@@ -44,6 +44,23 @@ struct ShotListView: View {
                 )
             }
 
+            if !isPreview, let next = nextShot {
+                Section("Next frame") {
+                    Button {
+                        store.selectedTab = .route
+                    } label: {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(next.title)
+                                .font(.headline)
+                                .foregroundStyle(ShotlistTheme.text)
+                            Text("Open the walk route and shoot this stop next.")
+                                .font(.caption)
+                                .foregroundStyle(ShotlistTheme.muted)
+                        }
+                    }
+                }
+            }
+
             ForEach(sortedCategories) { category in
                 let shots = filteredShots(for: category)
                 if !shots.isEmpty {
@@ -73,6 +90,7 @@ struct ShotListView: View {
         }
         .navigationTitle(liveProject.title)
         .searchable(text: $searchText, prompt: "Search shots")
+        .shotlistScreen()
         .toolbar {
             if !isPreview {
                 ToolbarItem(placement: .topBarLeading) {
@@ -124,6 +142,13 @@ struct ShotListView: View {
                 Label("Projects", systemImage: "folder")
             }
         }
+    }
+
+    private var nextShot: Shot? {
+        let planShots = liveProject.shots
+            .filter { !$0.isCompleted }
+            .sorted { ($0.routeOrder ?? $0.sortOrder) < ($1.routeOrder ?? $1.sortOrder) }
+        return planShots.first
     }
 
     private var sortedCategories: [ShotCategory] {
@@ -181,7 +206,7 @@ struct ProgressHeaderView: View {
                     .foregroundStyle(.secondary)
             }
             ProgressView(value: progress)
-                .tint(.orange)
+                .tint(ShotlistTheme.tungsten)
         }
         .padding(.vertical, 4)
     }
@@ -269,7 +294,7 @@ struct ShotRowView: View {
         } label: {
             Image(systemName: shot.isCompleted ? "checkmark.circle.fill" : "circle")
                 .font(.title3)
-                .foregroundStyle(shot.isCompleted ? .green : .secondary)
+                .foregroundStyle(shot.isCompleted ? ShotlistTheme.film : ShotlistTheme.muted)
         }
         .buttonStyle(.plain)
         .disabled(isPreview)
