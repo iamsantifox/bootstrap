@@ -4,7 +4,7 @@ A film-production shot list app: paste a list, get a checklist, framing suggesti
 
 **On your phone:** open the published Shotlist web app (installable to the home screen). The native iOS project is in `Shotlist/` and still needs Xcode on a Mac.
 
-The phone app is built as a location-day instrument: a first-run brief, a call sheet with a progress ring, **Shoot mode** with a viewfinder, and a walk route you can check off stop by stop.
+The phone app is built as a location-day instrument: a first-run brief, a call sheet with a progress ring, **Shoot mode** with a viewfinder, and a walk route you can check off stop by stop. It opens empty until you paste or create a shot list.
 
 The phone web app lives in `web/`. Serve it locally with:
 
@@ -53,7 +53,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory web
 
 ## Usage
 
-1. **Import** → Load Sample (HIFK Töölö) or paste → Preview → Create (jumps to Shots)
+1. **Import** → paste a list → Preview → Create (jumps to Shots). The HIFK Töölö sample is optional.
 2. **Route** → Set start time → reorder stops if needed → Navigate
 3. **Shots** → Check off roots and variants; edit location/size on detail
 4. **Gear** — Defaults autosave when changed

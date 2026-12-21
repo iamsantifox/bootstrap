@@ -1,4 +1,4 @@
-const CACHE = "shotlist-v3";
+const CACHE = "shotlist-v4";
 const ASSETS = ["./", "./index.html", "./styles.css", "./app.js", "./engine.js", "./icon.svg", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

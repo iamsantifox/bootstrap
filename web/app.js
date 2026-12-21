@@ -1,6 +1,8 @@
 (() => {
   const E = window.ShotlistEngine;
-  const STORE_KEY = "shotlist.web.v1";
+  const STORE_KEY = "shotlist.web.v2";
+  const LEGACY_STORE_KEY = "shotlist.web.v1";
+  const SAMPLE_TITLE = "HIFK-FILMI – B-ROLL Töölö";
 
   const state = loadState();
   let tab = "shots";
@@ -13,28 +15,61 @@
   let shootOpen = false;
   let briefOpen = false;
 
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (!parsed.routeStart || parsed.routeStart.endsWith("Z") || parsed.routeStart.length === 16 && parsed.routeStart.includes("T") === false) {
-          parsed.routeStart = E.localDateTimeValue();
-        }
-        return parsed;
-      }
-    } catch (_) {}
-    const project = E.parseShotList(E.SAMPLE_LIST, "HIFK-FILMI – B-ROLL Töölö");
+  function emptyState() {
     return {
-      projects: [project],
-      selectedId: project.id,
+      projects: [],
+      selectedId: null,
       gear: { ...E.DEFAULT_GEAR },
       routeStart: E.localDateTimeValue(),
     };
   }
 
+  function isUntouchedSample(project) {
+    return Boolean(
+      project
+      && project.title === SAMPLE_TITLE
+      && Array.isArray(project.shots)
+      && project.shots.length
+      && project.shots.every((shot) => !shot.isCompleted && !shot.notes && !shot.framingSettings)
+      && !project.customRouteOrder
+    );
+  }
+
+  function normalizeState(parsed) {
+    if (!parsed || typeof parsed !== "object") return emptyState();
+    if (!Array.isArray(parsed.projects)) parsed.projects = [];
+    if (!parsed.gear) parsed.gear = { ...E.DEFAULT_GEAR };
+    if (!parsed.routeStart || parsed.routeStart.endsWith("Z") || parsed.routeStart.length === 16 && parsed.routeStart.includes("T") === false) {
+      parsed.routeStart = E.localDateTimeValue();
+    }
+    if (!parsed.selectedId || !parsed.projects.some((project) => project.id === parsed.selectedId)) {
+      parsed.selectedId = parsed.projects[0]?.id || null;
+    }
+    return parsed;
+  }
+
+  function loadState() {
+    try {
+      const current = localStorage.getItem(STORE_KEY);
+      if (current) return normalizeState(JSON.parse(current));
+      const legacy = localStorage.getItem(LEGACY_STORE_KEY);
+      if (legacy) {
+        const parsed = normalizeState(JSON.parse(legacy));
+        const onlyAutoSample = parsed.projects.length === 1 && isUntouchedSample(parsed.projects[0]);
+        if (!onlyAutoSample && parsed.projects.length) {
+          localStorage.setItem(STORE_KEY, JSON.stringify(parsed));
+          localStorage.removeItem(LEGACY_STORE_KEY);
+          return parsed;
+        }
+        localStorage.removeItem(LEGACY_STORE_KEY);
+      }
+    } catch (_) {}
+    return emptyState();
+  }
+
   function save() {
     localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    localStorage.removeItem(LEGACY_STORE_KEY);
   }
 
   function project() {
@@ -365,11 +400,11 @@
     const el = $("screen-import");
     el.innerHTML = `
       <label>Project title (optional)</label>
-      <input class="field" id="import-title" placeholder="HIFK-FILMI – B-ROLL Töölö" />
+      <input class="field" id="import-title" placeholder="Project title" />
       <label>Paste shot list</label>
       <textarea id="import-text" placeholder="Paste categories in CAPS and shots with ☐ or [ ]"></textarea>
       <button class="btn secondary" id="paste-clip">Paste from clipboard</button>
-      <button class="btn secondary" id="load-sample">Load HIFK Töölö sample</button>
+      <button class="btn secondary" id="load-sample">Fill with sample list</button>
       <button class="btn secondary" id="preview-parse">Preview parse</button>
       <button class="btn" id="create-list">Create shot list</button>
       <div id="import-preview" class="sub"></div>
@@ -383,7 +418,7 @@
     });
     $("load-sample").addEventListener("click", () => {
       $("import-text").value = E.SAMPLE_LIST;
-      $("import-title").value = "HIFK-FILMI – B-ROLL Töölö";
+      $("import-title").value = SAMPLE_TITLE;
     });
     $("preview-parse").addEventListener("click", () => {
       const parsed = E.parseShotList($("import-text").value, $("import-title").value || null);
@@ -420,9 +455,8 @@
       <select id="gear-weather">${E.WEATHERS.map((w) => `<option value="${w.id}" ${g.weather === w.id ? "selected" : ""}>${w.name}</option>`).join("")}</select>
       <p class="sub">Defaults apply to new framing suggestions. Open a shot to override.</p>
       <label>Projects</label>
-      ${state.projects.map((p) => `<button class="btn secondary" data-project="${p.id}">${p.id === state.selectedId ? "✓ " : ""}${escapeHtml(p.title)} · ${p.shots.filter((s) => s.isCompleted).length}/${p.shots.length}</button>`).join("")}
-      <button class="btn ghost" id="reset-sample">Reload HIFK sample</button>
-      ${state.projects.length > 1 ? `<button class="btn danger" id="delete-project">Delete current project</button>` : ""}
+      ${state.projects.length ? state.projects.map((p) => `<button class="btn secondary" data-project="${p.id}">${p.id === state.selectedId ? "✓ " : ""}${escapeHtml(p.title)} · ${p.shots.filter((s) => s.isCompleted).length}/${p.shots.length}</button>`).join("") : `<p class="sub">No shot list yet. Create one on the Import tab.</p>`}
+      ${state.projects.length ? `<button class="btn danger" id="delete-project">Delete current project</button>` : ""}
     `;
     const bind = (id, fn) => $(id)?.addEventListener("change", fn);
     bind("gear-camera", (e) => {
@@ -443,13 +477,6 @@
       save();
       setTab("shots");
     }));
-    $("reset-sample").addEventListener("click", () => {
-      const parsed = E.parseShotList(E.SAMPLE_LIST, "HIFK-FILMI – B-ROLL Töölö");
-      state.projects.unshift(parsed);
-      state.selectedId = parsed.id;
-      save();
-      setTab("shots");
-    });
     $("delete-project")?.addEventListener("click", () => {
       if (!confirm("Delete this project?")) return;
       state.projects = state.projects.filter((p) => p.id !== state.selectedId);
@@ -647,8 +674,8 @@
   }
 
   document.querySelectorAll(".tab").forEach((btn) => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
-  $("welcome-start")?.addEventListener("click", () => { dismissWelcome(); setTab("shots"); });
-  $("welcome-import")?.addEventListener("click", () => { dismissWelcome(); setTab("import"); });
+  $("welcome-start")?.addEventListener("click", () => { dismissWelcome(); setTab("import"); });
+  $("welcome-import")?.addEventListener("click", () => { dismissWelcome(); setTab("shots"); });
   maybeWelcome();
   render();
 })();
